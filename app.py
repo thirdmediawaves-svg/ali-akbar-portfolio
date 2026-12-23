@@ -120,6 +120,20 @@ def home():
     return send_from_directory(HERE, "index.html")
 
 
+IMG_DIR = os.path.join(HERE, "img")
+IMG_RE = re.compile(r"^[a-z0-9-]{1,40}\.(webp|png|jpg)$")
+
+
+@app.get("/img/<name>")
+def image(name):
+    """Screenshots shown on the Results and speed pages. Only plain file names from the img folder."""
+    if not IMG_RE.match(name):
+        return jsonify(ok=False, error="Not found."), 404
+    resp = send_from_directory(IMG_DIR, name)
+    resp.headers["Cache-Control"] = "public, max-age=604800"
+    return resp
+
+
 @app.get("/api/health")
 def health():
     db = "PostgreSQL (Neon)" if USE_PG else "SQLite (local)"
